@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>男频爽文SOP创作助手</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1>🔥 爽文SOP助手</h1>
+                <p class="subtitle">防崩文 · 高留存 · 标准化创作</p>
+            </div>
+            <ul class="nav-menu" id="nav-menu">
+                <li class="nav-item active" data-module="planner">
+                    <span class="nav-icon">📐</span>
+                    <span>全书分卷规划器</span>
+                </li>
+                <li class="nav-item" data-module="rhythm">
+                    <span class="nav-icon">📈</span>
+                    <span>卷内节奏设计器</span>
+                </li>
+                <li class="nav-item" data-module="scene">
+                    <span class="nav-icon">⚔️</span>
+                    <span>场景搭建工作台</span>
+                </li>
+                <li class="nav-item" data-module="verify">
+                    <span class="nav-icon">🔍</span>
+                    <span>逻辑校验器</span>
+                </li>
+                <li class="nav-item" data-module="character">
+                    <span class="nav-icon">👤</span>
+                    <span>人设一致性检查</span>
+                </li>
+                <li class="nav-item" data-module="dashboard">
+                    <span class="nav-icon">🚨</span>
+                    <span>红线预警看板</span>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="settings-trigger" id="btn-settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span>API 设置</span>
+                </button>
+            </div>
+        </nav>
+
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <button class="menu-toggle" id="menu-toggle">☰</button>
+                <h2 id="page-title">全书分卷规划器</h2>
+                <div class="top-actions">
+                    <div class="export-dropdown">
+                        <button class="action-btn" id="btn-export" title="导出当前内容">
+                            📤 导出
+                        </button>
+                        <div class="export-dropdown-menu" id="export-dropdown-menu">
+                            <button class="export-option" data-format="txt">📄 导出为 TXT</button>
+                            <button class="export-option" data-format="markdown">📝 导出为 Markdown</button>
+                            <button class="export-option" data-format="word">📘 导出为 Word</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-area" id="content-area">
+
+                <!-- ========== 模块A：全书分卷规划器 ========== -->
+                <div class="module-panel show" data-panel="planner">
+                    <div class="module-intro">
+                        <div class="intro-card gradient-blue">
+                            <h2>📐 全书分卷规划器</h2>
+                            <p>输入核心设定，AI 按 SOP 规则自动生成多卷规划表。每卷自动绑定「目标节点 + 能力层级 + 地图范围」三要素，形成阶梯式成长闭环。</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>📝 基础设定</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>小说类型/题材</label>
+                                <input type="text" id="p-genre" placeholder="如：玄幻修仙、都市重生、末日求生...">
+                            </div>
+                            <div class="form-group">
+                                <label>金手指设定</label>
+                                <input type="text" id="p-goldfinger" placeholder="如：系统面板、时间回溯、无限抽奖...">
+                            </div>
+                            <div class="form-group">
+                                <label>主角人设</label>
+                                <textarea id="p-protagonist" rows="3" placeholder="主角性格、背景、行事风格..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>世界观概述</label>
+                                <textarea id="p-worldview" rows="3" placeholder="力量体系、势力分布、核心规则..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>全书核心主线</label>
+                                <textarea id="p-mainline" rows="3" placeholder="主角的终极目标、核心矛盾..."></textarea>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>预计总字数（万字）</label>
+                                    <input type="number" id="p-total-words" value="120" min="12" max="1000">
+                                </div>
+                                <div class="form-group">
+                                    <label>预计分卷数</label>
+                                    <input type="number" id="p-volume-count" value="8" min="2" max="30">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="btn-row">
+                            <button class="btn btn-primary" id="btn-generate-plan">🚀 生成分卷规划</button>
+                            <button class="btn btn-secondary" id="btn-clear-plan">🗑️ 清空</button>
+                        </div>
+                    </div>
+
+                    <div class="card" id="plan-result-card" style="display:none;">
+                        <div class="card-header">
+                            <h3>📊 分卷规划表</h3>
+                            <button class="btn btn-sm btn-secondary" id="btn-save-plan">💾 保存规划</button>
+                        </div>
+                        <div class="ai-output" id="plan-output"></div>
+                    </div>
+
+                    <div class="card" id="plan-history-card" style="display:none;">
+                        <h3>📂 已保存的规划</h3>
+                        <div id="plan-history-list"></div>
+                    </div>
+                </div>
+
+                <!-- ========== 模块B：卷内节奏设计器 ========== -->
+                <div class="module-panel" data-panel="rhythm">
+                    <div class="module-intro">
+                        <div class="intro-card gradient-purple">
+                            <h2>📈 卷内节奏设计器</h2>
+                            <p>严格遵循 14 章主高潮 / 7 章小高潮的固定周期，自动生成卷内节奏编排。每章末尾植入微高潮钩子，保障首周留存。</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>📖 卷信息输入</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>卷名称/编号</label>
+                                <input type="text" id="r-volume-name" placeholder="如：第一卷·觉醒篇">
+                            </div>
+                            <div class="form-group">
+                                <label>卷内总章数</label>
+                                <input type="number" id="r-chapter-count" value="60" min="30" max="150">
+                            </div>
+                            <div class="form-group">
+                                <label>本卷核心目标</label>
+                                <textarea id="r-volume-goal" rows="2" placeholder="本卷主角要达成的核心目标..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>本卷能力层级上限</label>
+                                <input type="text" id="r-ability-cap" placeholder="如：筑基期、B级异能者...">
+                            </div>
+                            <div class="form-group">
+                                <label>本卷地图范围</label>
+                                <textarea id="r-map-range" rows="2" placeholder="本卷涉及的地图、势力范围..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>本卷核心反派/冲突</label>
+                                <textarea id="r-antagonist" rows="2" placeholder="主要反派、核心矛盾..."></textarea>
+                            </div>
+                        </div>
+                        <div class="btn-row">
+                            <button class="btn btn-primary" id="btn-generate-rhythm">📈 生成节奏设计</button>
+                        </div>
+                    </div>
+
+                    <div class="card" id="rhythm-result-card" style="display:none;">
+                        <div class="card-header">
+                            <h3>🎯 节奏编排表</h3>
+                            <button class="btn btn-sm btn-secondary" id="btn-save-rhythm">💾 保存</button>
+                        </div>
+                        <div class="rhythm-visual" id="rhythm-visual"></div>
+                        <div class="ai-output" id="rhythm-output"></div>
+                    </div>
+                </div>
+
+                <!-- ========== 模块C：场景搭建工作台 ========== -->
+                <div class="module-panel" data-panel="scene">
+                    <div class="module-intro">
+                        <div class="intro-card gradient-red">
+                            <h2>⚔️ 场景搭建工作台</h2>
+                            <p>专用于设计装逼打脸场景。强制要求填写围观群体、反派羞辱闭环、伏笔前置，最大化放大爽感。</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>🎬 场景基础信息</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>场景名称</label>
+                                <input type="text" id="s-scene-name" placeholder="如：宗门大比打脸、拍卖会逆转...">
+                            </div>
+                            <div class="form-group">
+                                <label>场景类型</label>
+                                <select id="s-scene-type">
+                                    <option value="fight">战斗打脸</option>
+                                    <option value="reveal">身份曝光</option>
+                                    <option value="auction">拍卖/比试</option>
+                                    <option value="revenge">复仇逆袭</option>
+                                    <option value="other">其他</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>当前地图/场景背景</label>
+                                <textarea id="s-scene-bg" rows="2" placeholder="场景发生的地点、环境..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>主角当前状态与底牌</label>
+                                <textarea id="s-hero-status" rows="2" placeholder="主角当前能力、隐藏底牌..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>反派设定（身份、实力、挑衅原因）</label>
+                                <textarea id="s-villain" rows="3" placeholder="反派的身份、实力层级、为什么要挑衅主角..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>围观群体设定</label>
+                                <textarea id="s-audience" rows="2" placeholder="谁在旁边看？同阶修士、权威长老、敌对势力..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>前置伏笔（提前埋了什么？）</label>
+                                <textarea id="s-foreshadow" rows="2" placeholder="之前埋了哪些伏笔会在本场景揭晓..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>反派羞辱闭环方式</label>
+                                <select id="s-humiliation">
+                                    <option value="kneel">当众下跪求饶</option>
+                                    <option value="confess">当众认怂认错</option>
+                                    <option value="social-death">社会性死亡</option>
+                                    <option value="expel">被驱逐/废除资格</option>
+                                    <option value="other">其他</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="btn-row">
+                            <button class="btn btn-primary" id="btn-generate-scene">⚔️ 生成打脸场景</button>
+                        </div>
+                    </div>
+
+                    <div class="checklist-card" id="scene-checklist" style="display:none;">
+                        <h3>✅ SOP 合规检查</h3>
+                        <div id="scene-checklist-items"></div>
+                    </div>
+
+                    <div class="card" id="scene-result-card" style="display:none;">
+                        <div class="card-header">
+                            <h3>🎭 场景框架</h3>
+                            <button class="btn btn-sm btn-secondary" id="btn-save-scene">💾 保存</button>
+                        </div>
+                        <div class="ai-output" id="scene-output"></div>
+                    </div>
+                </div>
+
+                <!-- ========== 模块D：逻辑校验器 ========== -->
+                <div class="module-panel" data-panel="verify">
+                    <div class="module-intro">
+                        <div class="intro-card gradient-green">
+                            <h2>🔍 逻辑校验器</h2>
+                            <p>粘贴你的大纲或章节内容，AI 按 SOP 的四大铁律逐条校验，输出校验报告：✅ 通过 / ⚠️ 警告 / 🔴 红线。</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>📋 校验配置</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>校验内容类型</label>
+                                <select id="v-content-type">
+                                    <option value="outline">大纲/规划</option>
+                                    <option value="chapter">单章正文</option>
+                                    <option value="scene">打脸/战斗场景</option>
+                                    <option value="full-volume">整卷内容</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>额外关注点</label>
+                                <div class="checkbox-group">
+                                    <label class="checkbox-label"><input type="checkbox" id="v-check-foreshadow" checked> 伏笔前置检查</label>
+                                    <label class="checkbox-label"><input type="checkbox" id="v-check-growth" checked> 成长资质匹配</label>
+                                    <label class="checkbox-label"><input type="checkbox" id="v-check-conflict" checked> 矛盾溯源校验</label>
+                                    <label class="checkbox-label"><input type="checkbox" id="v-check-character" checked> 人设一致性</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>粘贴待校验内容</label>
+                            <textarea id="v-content" rows="12" placeholder="将你的大纲、章节内容粘贴到这里...&#10;&#10;支持粘贴：&#10;- 单章或多章大纲&#10;- 章节正文&#10;- 打脸场景设计&#10;- 整卷规划"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>补充背景信息（可选）</label>
+                            <textarea id="v-context" rows="3" placeholder="如有前文剧情、角色关系等背景信息，可在此补充..."></textarea>
+                        </div>
+                        <div class="btn-row">
+                            <button class="btn btn-primary" id="btn-verify">🔍 开始校验</button>
+                            <span class="word-count" id="v-word-count">0 字</span>
+                        </div>
+                    </div>
+
+                    <div class="card" id="verify-result-card" style="display:none;">
+                        <div class="card-header">
+                            <h3>📊 校验报告</h3>
+                            <button class="btn btn-sm btn-secondary" id="btn-save-verify">💾 保存报告</button>
+                        </div>
+                        <div class="verify-score" id="verify-score"></div>
+                        <div class="ai-output" id="verify-output"></div>
+                    </div>
+                </div>
+
+                <!-- ========== 模块E：人设一致性检查 ========== -->
+                <div class="module-panel" data-panel="character">
+                    <div class="module-intro">
+                        <div class="intro-card gradient-orange">
+                            <h2>👤 人设一致性检查</h2>
+                            <p>维护角色档案库，提交新内容时自动比对角色设定，检查人设是否崩塌、反派是否被强制降智、配角是否工具人化。</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>📚 角色档案库</h3>
+                        <p class="card-desc">先建立角色档案，再进行一致性校验</p>
+                        <div id="character-list" class="character-grid"></div>
+                        <div class="btn-row">
+                            <button class="btn btn-primary" id="btn-add-character">➕ 添加角色</button>
+                            <button class="btn btn-secondary" id="btn-import-characters">📥 批量导入</button>
+                        </div>
+                    </div>
+
+                    <div class="card" id="character-form-card" style="display:none;">
+                        <h3 id="character-form-title">添加角色</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>角色名称</label>
+                                <input type="text" id="c-name" placeholder="角色名">
+                            </div>
+                            <div class="form-group">
+                                <label>角色定位</label>
+                                <select id="c-role">
+                                    <option value="protagonist">主角</option>
+                                    <option value="ally">盟友/配角</option>
+                                    <option value="villain">反派</option>
+                                    <option value="neutral">中立角色</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>性格特征</label>
+                                <textarea id="c-personality" rows="2" placeholder="核心性格、行事风格..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>能力/实力描述</label>
+                                <textarea id="c-ability" rows="2" placeholder="当前能力层级、特殊技能..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>背景/动机</label>
+                                <textarea id="c-background" rows="2" placeholder="角色背景故事、行为动机..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>关键关系</label>
+                                <textarea id="c-relationships" rows="2" placeholder="与其他角色的关系..."></textarea>
+                            </div>
+                        </div>
+                        <div class="btn-row">
+                            <button class="btn btn-primary" id="btn-save-character">💾 保存角色</button>
+                            <button class="btn btn-secondary" id="btn-cancel-character">取消</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>🔍 一致性校验</h3>
+                        <div class="form-group">
+                            <label>粘贴待检查内容</label>
+                            <textarea id="c-check-content" rows="10" placeholder="粘贴新写的章节或大纲，AI 将与角色档案库进行比对..."></textarea>
+                        </div>
+                        <div class="btn-row">
+                            <button class="btn btn-primary" id="btn-check-character">🔍 检查人设一致性</button>
+                        </div>
+                    </div>
+
+                    <div class="card" id="character-result-card" style="display:none;">
+                        <div class="card-header">
+                            <h3>📊 一致性报告</h3>
+                        </div>
+                        <div class="ai-output" id="character-output"></div>
+                    </div>
+                </div>
+
+                <!-- ========== 模块F：红线预警看板 ========== -->
+                <div class="module-panel" data-panel="dashboard">
+                    <div class="module-intro">
+                        <div class="intro-card gradient-danger">
+                            <h2>🚨 红线预警看板</h2>
+                            <p>基于 SOP 的七大红线指标，实时展示全书当前状态与风险等级。</p>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid" id="dashboard-grid">
+                        <div class="dash-card" data-risk="high">
+                            <div class="dash-icon">📐</div>
+                            <div class="dash-info">
+                                <h4>分卷规划完整性</h4>
+                                <p class="dash-status" id="dash-planning">未检测</p>
+                            </div>
+                            <div class="dash-risk unknown" id="dash-planning-risk">—</div>
+                        </div>
+                        <div class="dash-card" data-risk="high">
+                            <div class="dash-icon">📈</div>
+                            <div class="dash-info">
+                                <h4>高潮节奏合规</h4>
+                                <p class="dash-status" id="dash-rhythm">未检测</p>
+                            </div>
+                            <div class="dash-risk unknown" id="dash-rhythm-risk">—</div>
+                        </div>
+                        <div class="dash-card" data-risk="medium">
+                            <div class="dash-icon">⚔️</div>
+                            <div class="dash-info">
+                                <h4>装逼场景围观群体</h4>
+                                <p class="dash-status" id="dash-audience">未检测</p>
+                            </div>
+                            <div class="dash-risk unknown" id="dash-audience-risk">—</div>
+                        </div>
+                        <div class="dash-card" data-risk="medium">
+                            <div class="dash-icon">🎭</div>
+                            <div class="dash-info">
+                                <h4>反派羞辱闭环</h4>
+                                <p class="dash-status" id="dash-humiliation">未检测</p>
+                            </div>
+                            <div class="dash-risk unknown" id="dash-humiliation-risk">—</div>
+                        </div>
+                        <div class="dash-card" data-risk="high">
+                            <div class="dash-icon">🔗</div>
+                            <div class="dash-info">
+                                <h4>伏笔前置合规</h4>
+                                <p class="dash-status" id="dash-foreshadow">未检测</p>
+                            </div>
+                            <div class="dash-risk unknown" id="dash-foreshadow-risk">—</div>
+                        </div>
+                        <div class="dash-card" data-risk="high">
+                            <div class="dash-icon">⚡</div>
+                            <div class="dash-info">
+                                <h4>成长资质匹配</h4>
+                                <p class="dash-status" id="dash-growth">未检测</p>
+                            </div>
+                            <div class="dash-risk unknown" id="dash-growth-risk">—</div>
+                        </div>
+                        <div class="dash-card" data-risk="medium">
+                            <div class="dash-icon">👤</div>
+                            <div class="dash-info">
+                                <h4>人设一致性</h4>
+                                <p class="dash-status" id="dash-character">未检测</p>
+                            </div>
+                            <div class="dash-risk unknown" id="dash-character-risk">—</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>📋 检查清单</h3>
+                        <p class="card-desc">按 SOP 落地执行检查表逐项确认</p>
+                        <div class="checklist-section" id="master-checklist"></div>
+                        <div class="btn-row">
+                            <button class="btn btn-primary" id="btn-ai-dashboard">🤖 AI 综合评估</button>
+                            <button class="btn btn-secondary" id="btn-reset-checklist">🔄 重置</button>
+                        </div>
+                    </div>
+
+                    <div class="card" id="dashboard-ai-card" style="display:none;">
+                        <div class="card-header">
+                            <h3>🤖 AI 综合评估报告</h3>
+                        </div>
+                        <div class="ai-output" id="dashboard-ai-output"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ========== 设置弹窗 ========== -->
+    <div class="modal-overlay" id="settings-modal" style="display:none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>⚙️ API 设置</h3>
+                <button class="modal-close" id="btn-close-settings">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="provider-grid" id="provider-grid"></div>
+                <div class="form-group">
+                    <label>API Base URL</label>
+                    <input type="text" id="setting-base-url" placeholder="https://api.openai.com/v1">
+                </div>
+                <div class="form-group">
+                    <label>API Key</label>
+                    <input type="password" id="setting-api-key" placeholder="sk-...">
+                </div>
+                <div class="form-group">
+                    <label>模型名称</label>
+                    <input type="text" id="setting-model" placeholder="gpt-4o">
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" id="btn-save-settings">💾 保存设置</button>
+                    <button class="btn btn-secondary" id="btn-test-connection">🔗 测试连接</button>
+                </div>
+                <div class="provider-actions">
+                    <button class="btn btn-sm btn-secondary" id="btn-add-provider">➕ 添加提供商</button>
+                    <button class="btn btn-sm btn-secondary" id="btn-delete-provider">🗑️ 删除提供商</button>
+                </div>
+                <div class="config-actions">
+                    <button class="btn btn-sm btn-secondary" id="btn-export-config">📤 导出配置</button>
+                    <button class="btn btn-sm btn-secondary" id="btn-import-config">📥 导入配置</button>
+                </div>
+                <div class="current-status" id="current-status">
+                    <div class="status-item">
+                        <span class="status-label">当前提供商：</span>
+                        <span class="status-value" id="status-provider">未选择</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">连接状态：</span>
+                        <span class="status-value" id="status-connection">未测试</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 通用加载动画 ========== -->
+    <div class="loading-overlay" id="loading-overlay" style="display:none;">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p id="loading-text">AI 正在生成中...</p>
+            <button class="btn btn-sm btn-secondary" id="btn-cancel-gen">取消生成</button>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="storage.js"></script>
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
