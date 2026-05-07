@@ -1,0 +1,1 @@
+# SOP-Creation-Assistant-for-Male-oriented-feel-good-stories
